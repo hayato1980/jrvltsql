@@ -3,9 +3,10 @@
 The layout is pinned to JV-Data 4.8.0.2 / 4.9.0.1 (フォーマット ３０．重勝式)
 and SDK 5.0.0 ``JV_WF_INFO``.  Ver.4.1.1 (2011-09-28) corrected the carryover
 balance name and documented initial values plus the no-hit payout tuple;
-Ver.4.2.0 (2012-02-21) made the initial carryover amount required for
-statuses 1, 2 and 9.  Neither change altered a byte position or the length,
-so this parser distinguishes them by the embedded data-creation date.
+per the official spec, Ver.4.2.0 (2012-02-21) made the initial carryover
+amount required for statuses 1, 2 and 9.  Neither change altered a byte
+position or the length, so this parser distinguishes them by the embedded
+data-creation date.
 
 Status 1 is the exception in practice: a detail announcement made before the
 previous WIN5 settles cannot know its initial carryover yet and is delivered
@@ -41,11 +42,9 @@ class WFParser:
     REQUIRED_PAYLOAD_STATUSES = frozenset({"3", "7"})
     FLAG_VALUES = frozenset({"0", "1"})
     FLAG_INITIAL_VALUE = "0"
-    # Ver.4.2.0 (2012-02-21) から項番14 キャリーオーバー金額初期が 1/2/9 でも必須
+    # 公式仕様では Ver.4.2.0 (2012-02-21) から項番14 キャリーオーバー金額初期が
+    # 1/2/9 でも必須。ただし 1 は実配信で空欄があり得る (initial_carryover_availability)
     INITIAL_CARRYOVER_REQUIRED_FROM = date(2012, 2, 21)
-    # ただし詳細発表時(1)は、直前の WIN5 が確定する前に発表されると項番14 が
-    # まだ決まっておらず空欄で配信される(実配信で確認)。空欄か数値を許容する
-    CARRYOVER_MAY_BE_UNSETTLED_STATUSES = frozenset({"1"})
     RESERVED_SPAN_WIDTHS = {"Yobi1": 2, "Yobi2": 6}
     # 特記事項: 重勝式中止時の払戻情報 (組番 / 払戻金 / 的中票数)
     CANCELLATION_PAYOUT = ("0000000000", "000000100", "0000000000")
@@ -209,7 +208,9 @@ class WFParser:
     def initial_carryover_availability(cls, status: str, make_date: date) -> str:
         """Return the official 項番14 availability for this record version."""
         if make_date >= cls.INITIAL_CARRYOVER_REQUIRED_FROM:
-            if status in cls.CARRYOVER_MAY_BE_UNSETTLED_STATUSES:
+            if status == "1":
+                # 詳細発表時は、直前の WIN5 が確定する前に発表されると項番14 が
+                # まだ決まっておらず空欄で配信される (0B51 の実配信で確認)
                 return "optional"
             return "required"
         if status == "1":

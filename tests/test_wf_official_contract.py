@@ -363,6 +363,16 @@ def test_wf_parser_reads_every_manifest_scalar_and_repeat_at_the_pinned_offset()
             id="nondigit-carryover",
         ),
         pytest.param(
+            build_record(
+                data_kubun="1",
+                make_date="20261126",
+                year="2026",
+                month_day="1129",
+                field_overrides={"CarryOverStart": "9Q8"},
+            ),
+            id="current-status1-nondigit-carryover",
+        ),
+        pytest.param(
             _payout_slot_override(1, "010203040", "123456", "7"),
             id="nine-digit-kumi",
         ),
