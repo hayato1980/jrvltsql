@@ -6,6 +6,10 @@ balance name and documented initial values plus the no-hit payout tuple;
 Ver.4.2.0 (2012-02-21) made the initial carryover amount required for
 statuses 1, 2 and 9.  Neither change altered a byte position or the length,
 so this parser distinguishes them by the embedded data-creation date.
+
+Status 1 is the exception in practice: a detail announcement made before the
+previous WIN5 settles cannot know its initial carryover yet and is delivered
+with that field blank (observed in 0B51), so status 1 accepts blank or digits.
 """
 
 import json
@@ -39,6 +43,9 @@ class WFParser:
     FLAG_INITIAL_VALUE = "0"
     # Ver.4.2.0 (2012-02-21) から項番14 キャリーオーバー金額初期が 1/2/9 でも必須
     INITIAL_CARRYOVER_REQUIRED_FROM = date(2012, 2, 21)
+    # ただし詳細発表時(1)は、直前の WIN5 が確定する前に発表されると項番14 が
+    # まだ決まっておらず空欄で配信される(実配信で確認)。空欄か数値を許容する
+    CARRYOVER_MAY_BE_UNSETTLED_STATUSES = frozenset({"1"})
     RESERVED_SPAN_WIDTHS = {"Yobi1": 2, "Yobi2": 6}
     # 特記事項: 重勝式中止時の払戻情報 (組番 / 払戻金 / 的中票数)
     CANCELLATION_PAYOUT = ("0000000000", "000000100", "0000000000")
@@ -202,6 +209,8 @@ class WFParser:
     def initial_carryover_availability(cls, status: str, make_date: date) -> str:
         """Return the official 項番14 availability for this record version."""
         if make_date >= cls.INITIAL_CARRYOVER_REQUIRED_FROM:
+            if status in cls.CARRYOVER_MAY_BE_UNSETTLED_STATUSES:
+                return "optional"
             return "required"
         if status == "1":
             return "initial"
@@ -218,8 +227,9 @@ class WFParser:
         ``values`` holds native parser field names; ``payouts`` holds 243
         (Kumi, PayJyushosiki, TekichuHyosu) tuples.  Availability follows the
         official legend: statuses 1 keep initial values (-), 2/9 may or may not
-        set values (△), 3/7 set them (○); race composites and the initial
-        carryover amount are set for every status (post-Ver.4.2.0).
+        set values (△), 3/7 set them (○); race composites are set for every
+        status, and the initial carryover amount for every status except an
+        early status 1 announcement (post-Ver.4.2.0; see the module docstring).
         """
         for name in cls.RACE_INFO_FIELDS:
             cls._require_race_composite(name, values.get(name))
