@@ -39,8 +39,8 @@ class WFParser:
     REQUIRED_PAYLOAD_STATUSES = frozenset({"3", "7"})
     FLAG_VALUES = frozenset({"0", "1"})
     FLAG_INITIAL_VALUE = "0"
-    # 現行仕様 (JV-Data 4.9.0.1) では項番14 キャリーオーバー金額初期は全区分で値を設定 (○)。
-    # 1/2/9 が ○ になったのは Ver.4.2.0 (2012-02-21) から (変更履歴 103-105)
+    # Ver.4.2.0 (2012-02-21) 以降、項番14 キャリーオーバー金額初期は 2/3/7/9 で必須、
+    # 1 は空欄または数値
     INITIAL_CARRYOVER_REQUIRED_FROM = date(2012, 2, 21)
     RESERVED_SPAN_WIDTHS = {"Yobi1": 2, "Yobi2": 6}
     # 特記事項: 重勝式中止時の払戻情報 (組番 / 払戻金 / 的中票数)
