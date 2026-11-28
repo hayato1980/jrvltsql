@@ -39,7 +39,7 @@ class WFParser:
     REQUIRED_PAYLOAD_STATUSES = frozenset({"3", "7"})
     FLAG_VALUES = frozenset({"0", "1"})
     FLAG_INITIAL_VALUE = "0"
-    # Ver.4.2.0 (2012-02-21) 以降、項番14 キャリーオーバー金額初期は 2/3/7/9 で必須、
+    # この日以降に作成されたデータでは、項番14 キャリーオーバー金額初期は 2/3/7/9 で必須、
     # 1 は空欄または数値
     INITIAL_CARRYOVER_REQUIRED_FROM = date(2012, 2, 21)
     RESERVED_SPAN_WIDTHS = {"Yobi1": 2, "Yobi2": 6}
